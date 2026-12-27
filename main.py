@@ -374,8 +374,10 @@ png = (b"\x89PNG\r\n\x1a\n"
        + chunk(b"IHDR", struct.pack(">IIBBBBB", 1024, 1024, 8, 2, 0, 0, 0))
        + chunk(b"IDAT", zlib.compress(raw, 9))
        + chunk(b"IEND", b""))
+assert len(png) <= 1048576, f"PNG {len(png)} bytes exceeds 1 MiB gate cap"
 path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.png"
 os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
 with open(path, "wb") as f:
     f.write(png)
+os.chmod(path, 0o644)
 print(f"wrote {path} {len(png)} bytes")
